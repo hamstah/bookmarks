@@ -31,3 +31,6 @@ jobs:
           'ndk;27.1.12297006' 'cmake;3.22.1'
       - run: npm run lint
       - run: npm test
+        env:
+          # Ubuntu's AppArmor profile allows Chrome to start its sandbox.
+          CHROMIUM: google-chrome
