@@ -1,0 +1,53 @@
+{
+  "name": "bookmarks",
+  "version": "0.18.1",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "android": "expo run:android",
+    "start": "expo start",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.browser.json",
+    "lint": "npm run lint:js && npm run lint:android",
+    "lint:js": "node scripts/lint.mjs",
+    "lint:android": "cd android && ./gradlew :app:lintDebug",
+    "test": "node --test scripts/*.test.mjs && cd android && ./gradlew :app:testDebugUnitTest",
+    "ota:export": "expo export --platform android --output-dir .ota/export --max-workers 3 && node --experimental-strip-types scripts/runtime.mjs .ota/export --expo",
+    "ota:publish": "node scripts/ota.mjs publish .ota/export",
+    "ota:advertise": "node scripts/ota-lan.mjs advertise",
+    "ota:serve": "node scripts/ota-lan.mjs serve"
+  },
+  "dependencies": {
+    "@expo-google-fonts/ibm-plex-mono": "^0.4.2",
+    "@expo-google-fonts/space-grotesk": "^0.4.1",
+    "@expo-google-fonts/tomorrow": "^0.4.1",
+    "expo": "~58.1.4",
+    "expo-asset": "~58.0.21",
+    "expo-font": "~58.0.12",
+    "expo-updates": "~58.0.24",
+    "lucide-react-native": "1.94.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "^5.5.2",
+    "react-native-svg": "15.16.2"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/preset-env": "^7.25.3",
+    "@babel/runtime": "^7.25.0",
+    "@react-native/typescript-config": "0.88.1",
+    "@types/react": "^19.2.0",
+    "babel-preset-expo": "~58.0.31",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "codegenConfig": {
+    "name": "BookmarksSpec",
+    "type": "all",
+    "jsSrcsDir": "src/specs",
+    "android": {
+      "javaPackageName": "dev.hamstah.bookmarks"
+    }
+  }
+}

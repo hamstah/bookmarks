@@ -1,0 +1,47 @@
+:root {
+  --paper: #0a0a0a; --card: #131311; --ink: #fff4d4; --sand: #eddcb5; --muted: #b7af98;
+  --line: #494638; --accent: #ff5000; --tint: #281a11; --danger: #ff9770;
+  color-scheme: dark;
+  font: 15px/1.45 system-ui, sans-serif;
+  background: var(--paper); color: var(--ink);
+  overflow-wrap: anywhere;
+}
+* { box-sizing: border-box }
+[hidden], p:empty:not(#status), h2:empty { display: none !important }
+body, h1, h2, p { margin: 0 }
+main, form, footer { display: flex; flex-direction: column; gap: 12px }
+h1, h2 { line-height: 1.18; letter-spacing: -.035em }
+h1 { display: flex; gap: 9px; align-items: center; font-size: 24px }
+h1 img { width: 24px; height: 24px }
+h2 { font-size: 20px }
+p { color: var(--muted) }
+button, input { color: inherit; border: 1px solid var(--line); background: transparent; border-radius: 0; min-width: 0 }
+button, label { font: 12px/1.45 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .045em; color: var(--sand) }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; min-height: 40px; cursor: pointer }
+button:not(:disabled):hover { color: var(--ink); border-color: var(--accent); background: var(--tint) }
+button:disabled, input:disabled { opacity: .45; cursor: default }
+button:active:not(:disabled) { transform: translateY(1px) }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: bold }
+.primary:not(:disabled):hover { color: var(--paper); background: #ff7636 }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.primary:focus-visible { outline-color: var(--ink) }
+::selection { color: var(--paper); background: var(--accent) }
+#status { color: var(--ink); min-height: 2lh }
+#status.error { color: var(--danger) }
+.popup { width: 364px; padding: 18px; font-size: 13px }
+#page { padding: 12px; background: var(--card); border-left: 2px solid var(--accent) }
+#host, #address { font: 12px/1.45 ui-monospace, monospace; color: var(--sand) }
+#host { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 17px; margin-top: 5px }
+.actions { display: grid; grid-template-columns: 2fr 3fr; gap: 8px }
+svg { width: 17px; height: 17px; flex: none; stroke-width: 1.8; stroke: currentColor; fill: none; stroke-linejoin: round; stroke-linecap: round }
+footer { border-top: 1px solid var(--line); padding-top: 10px; gap: 8px }
+.setup header { display: flex; justify-content: space-between; align-items: center }
+#back { min-height: 32px; padding: 4px 12px }
+.setup .actions { grid-template-columns: minmax(0, 1fr) 118px }
+.setup form { gap: 8px }
+.setup #status { min-height: 3lh }
+.setup #pairing { color: var(--sand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.setup label[for="code"] { margin-top: 8px }
+#code { letter-spacing: .2em }
+input { font: 15px ui-monospace, monospace; padding: 12px; background: var(--card) }

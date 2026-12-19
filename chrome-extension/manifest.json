@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Bookmarks",
+  "description": "Send a link or the visible article to Bookmarks on your phone over Wi-Fi.",
+  "version": "1.6.1",
+  "minimum_chrome_version": "111",
+  "icons": {"16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png"},
+  "action": {
+    "default_title": "Send to Bookmarks",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "_execute_action": {"suggested_key": {"default": "Alt+Shift+K"}}
+  },
+  "background": {"service_worker": "pairing.js", "type": "module"},
+  "permissions": ["activeTab", "scripting", "storage"],
+  "optional_host_permissions": ["https://*/*"]
+}

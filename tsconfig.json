@@ -1,0 +1,6 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {"types": ["react", "react-native"]},
+  "include": ["**/*.ts", "**/*.tsx", "runtime/*.mts"],
+  "exclude": ["**/node_modules", "**/Pods", "chrome-extension", "runtime/web"]
+}

@@ -1,0 +1,117 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'com.facebook.react'
+
+react {
+    entryFile = file('../../index.js')
+    cliFile = new File(providers.exec {
+        workingDir rootDir.parentFile
+        commandLine 'node', '--print', "require.resolve('@expo/cli', {paths: [require.resolve('expo/package.json')]})"
+    }.standardOutput.asText.get().trim())
+    bundleCommand = 'export:embed'
+    autolinkLibrariesWithApp()
+    extraPackagerArgs = ['--max-workers', '3']
+}
+
+def localProperties = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) localFile.withInputStream { localProperties.load(it) }
+def dropboxKey = providers.gradleProperty('DROPBOX_APP_KEY').getOrElse(localProperties.getProperty('DROPBOX_APP_KEY', ''))
+if (!(dropboxKey ==~ /[a-z0-9]*/)) throw new GradleException('Invalid Dropbox app key')
+
+// The checked-in native project must use the exact same runtime and origin as Expo export.
+def config = new groovy.json.JsonSlurper().parseText(providers.exec {
+    workingDir rootDir.parentFile
+    commandLine 'node', '--print', "JSON.stringify(require('./app.config.js')())"
+}.standardOutput.asText.get())
+def update = config.updates
+def origin = new URI(update.url).resolve('/')
+def certificate = update.enabled ? rootDir.parentFile.toPath().resolve(update.codeSigningCertificate).toFile().text : ''
+abstract class GenerateLanPolicy extends DefaultTask {
+    @Input abstract Property<String> getUpdateUrl()
+    @OutputDirectory abstract DirectoryProperty getResourcesDir()
+
+    @TaskAction void generate() {
+        def origin = new URI(updateUrl.get())
+        def xml = resourcesDir.get().file('xml/lan_security.xml').asFile
+        xml.parentFile.mkdirs()
+        xml.text = """<network-security-config>
+            <base-config cleartextTrafficPermitted="false"/>
+            <domain-config cleartextTrafficPermitted="${origin.scheme == 'http'}">
+                <domain includeSubdomains="false">${origin.host}</domain>
+            </domain-config>
+        </network-security-config>"""
+    }
+}
+abstract class BookmarkResources extends Exec {
+    @OutputDirectory abstract DirectoryProperty getResourcesDir()
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def resources = tasks.register("bundle${variant.name.capitalize()}BookmarkResources", BookmarkResources) {
+            workingDir rootDir.parentFile
+            inputs.files(fileTree('../../runtime'), file('../../scripts/runtime.mjs'), file('../../chrome-extension/capture.js'),
+                fileTree('../../node_modules/@expo-google-fonts') { include '**/*.ttf' })
+            commandLine 'node', '--experimental-strip-types', 'scripts/runtime.mjs'
+            doFirst { args resourcesDir.get().asFile }
+        }
+        variant.sources.resources.addGeneratedSourceDirectory(resources, { it.resourcesDir })
+    }
+    onVariants(selector().withBuildType('release')) { variant ->
+        // LAN updates transfer the signed APK as-is. Trade install-time extraction
+        // and extra device storage for a smaller download, without shrinking code.
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+        variant.packaging.dex.useLegacyPackaging.set(true)
+
+        def policy = tasks.register('generateLanPolicy', GenerateLanPolicy) {
+            updateUrl.set(update.url)
+        }
+        variant.sources.res.addGeneratedSourceDirectory(policy, { it.resourcesDir })
+    }
+}
+
+android {
+    namespace 'dev.hamstah.bookmarks'
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId 'dev.hamstah.bookmarks'
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode config.android.versionCode
+        versionName config.version
+        manifestPlaceholders = [
+            dropboxScheme: 'db-' + (dropboxKey ?: 'bookmarksdisabled'),
+            updatesEnabled: update.enabled.toString(),
+            updateUrl: update.url,
+            signingMetadata: groovy.json.JsonOutput.toJson(update.codeSigningMetadata ?: [:]),
+        ]
+        buildConfigField 'String', 'DROPBOX_APP_KEY', '"' + dropboxKey + '"'
+        buildConfigField 'String', 'UPDATE_ORIGIN', '"' + origin.toString().dropRight(1) + '"'
+        resValue 'string', 'expo_runtime_version', config.runtimeVersion
+        resValue 'string', 'expo_update_certificate', certificate.trim().replace('\r', '').replace('\n', '\\n')
+    }
+    buildFeatures { resValues = true }
+}
+
+dependencies {
+    implementation 'com.facebook.react:react-android'
+    implementation 'com.facebook.react:hermes-android'
+    implementation 'androidx.browser:browser:1.9.0'
+    implementation 'androidx.work:work-runtime:2.11.1'
+    implementation 'androidx.sqlite:sqlite-bundled:2.6.2'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'org.jmdns:jmdns:3.6.2'
+    implementation 'org.apache.httpcomponents.core5:httpcore5:5.3.6'
+    implementation 'org.jsoup:jsoup:1.21.2'
+    implementation 'com.google.code.gson:gson:2.14.0'
+    // The pinned Gemma file stores shared weights in separate sections of the same model.
+    implementation 'com.google.ai.edge.litertlm:litertlm-android:0.21.0'
+    implementation 'com.dropbox.core:dropbox-android-sdk:7.0.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.squareup.okhttp3:okhttp-tls:4.12.0'
+    testImplementation 'org.json:json:20250517'
+    testRuntimeOnly('androidx.sqlite:sqlite-bundled-jvm:2.6.2') { transitive = false }
+}

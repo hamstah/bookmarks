@@ -1,0 +1,17 @@
+<resources>
+    <color name="ink">#FFF4D4</color>
+    <color name="paper">#0A0A0A</color>
+    <color name="signal">#FF5000</color>
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorAccent">@color/signal</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:windowSplashScreenBackground">@color/paper</item>
+    </style>
+    <style name="QuickSave" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="colorAccent">@color/signal</item>
+        <item name="android:colorAccent">@color/signal</item>
+    </style>
+</resources>

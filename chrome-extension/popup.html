@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bookmarks</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body class="popup">
+  <main>
+    <h1><img src="icon48.png" alt="">Bookmarks</h1>
+    <section id="page" hidden>
+      <p id="host" dir="ltr"></p>
+      <h2 id="title" dir="auto"></h2>
+    </section>
+    <div class="actions">
+      <button id="send" class="primary" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Send link
+      </button>
+      <button id="capture" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 11h4"/></svg>Capture content
+      </button>
+    </div>
+    <p id="notice">Captured text, links and images go to your phone and follow its processing and sync settings.</p>
+    <p id="status" role="status"></p>
+    <footer>
+      <span id="address"></span>
+      <div class="actions">
+        <button id="edit">Settings</button>
+        <button id="connect" disabled>Open phone</button>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

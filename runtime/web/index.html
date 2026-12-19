@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Bookmarks</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <template id="diagram">
+    <svg class="diagram" viewBox="0 0 320 199" aria-hidden="true" fill="none">
+      <path stroke="var(--muted)" d="M6 22V7H21M299 7H314V22M6 177V192H21M299 192H314V177"/>
+      <path stroke="var(--sand)" stroke-width="3" d="M122 69L136 55H198V147L160 124L122 147Z"/>
+      <path stroke="var(--accent)" stroke-width="6" d="M137 79H183M137 94H171"/>
+      <path fill="var(--accent)" d="M20 95L29 100L20 105ZM300 95L291 100L300 105Z"/>
+    </svg>
+  </template>
+  <noscript>Enable JavaScript to connect to your phone.</noscript>
+  <main id="gate">
+    <section class="stack">
+      <h1>Bookmarks</h1>
+      <p id="connection" role="status">Connecting to your phone…</p>
+      <form id="login" method="post" action="/api/login" class="stack" hidden>
+        <label><span class="caps">Password</span><input type="password" id="password" required autocomplete="current-password"></label>
+        <label id="reservation" hidden><span class="caps">One-time sign-in code (optional)</span>
+          <input id="login-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12">
+          <span class="hint">To try now, choose “Reserve a sign-in” under Web access on your phone. Enter the code and your password.</span>
+        </label>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+      <button id="reconnect" hidden>Try again</button>
+    </section>
+  </main>
+  <div id="app" hidden>
+    <header class="bar">
+      <h1><svg viewBox="0 0 28 34" aria-hidden="true"><path fill="var(--accent)" d="M1 6 6 1H27V33L14 25 1 33Z"/><path stroke="var(--paper)" stroke-width="3" d="M6 10H22M6 16H18"/></svg>Bookmarks</h1>
+      <div class="row" id="create">
+        <button id="add-link" data-icon="plus" class="primary">Add link</button>
+        <button id="add-note" data-icon="note">New note</button>
+        <button id="import" data-icon="import">Import</button>
+      </div>
+      <div class="row" id="session">
+        <button class="quiet" id="status" data-icon="phone" aria-label="Phone status and sync" title="Phone status and sync"><span>Phone status</span></button>
+        <button class="quiet" id="logout" data-icon="logout" aria-label="Sign out" title="Sign out"><span>Sign out</span></button>
+      </div>
+    </header>
+    <main id="workspace">
+      <section id="library" aria-label="Library">
+        <div class="controls">
+          <form id="search-form" role="search">
+            <span data-icon="search"></span>
+            <input id="search" type="search" placeholder="Search your library" aria-label="Search bookmarks" maxlength="2048" autocomplete="off" spellcheck="false" aria-keyshortcuts="/">
+            <kbd>/</kbd>
+          </form>
+          <nav id="tabs" aria-label="Library views">
+            <button aria-pressed="true" data-view="recent">Recent</button>
+            <button aria-pressed="false" data-view="tags">Tags</button>
+            <button aria-pressed="false" data-view="alpha" aria-label="Alphabetical">A–Z</button>
+          </nav>
+          <div class="row" id="filters" role="group" aria-label="Filters">
+            <button data-filter="pending">Pending tags</button>
+            <button data-filter="unread">Unread</button>
+            <button data-filter="untagged">Untagged</button>
+            <button data-filter="note">Notes</button>
+            <button data-filter="offline">Offline</button>
+            <button id="clear" class="quiet" hidden>Clear</button>
+          </div>
+          <div id="tools" class="row">
+            <input type="checkbox" id="all" aria-label="Select all loaded" title="Select all loaded" disabled>
+            <span class="caps grow" role="status" id="count"></span>
+            <button id="actions" class="primary" hidden>Actions</button>
+            <button id="refresh" class="quiet" data-icon="refresh" aria-label="Refresh library" title="Refresh library"></button>
+          </div>
+        </div>
+        <div id="results" tabindex="0" aria-label="Results" role="region">
+          <div id="rows"></div>
+          <div id="tail" class="stack"></div>
+        </div>
+      </section>
+      <section id="reader" aria-label="Reader" tabindex="-1"></section>
+    </main>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <form id="dialog-form" method="dialog">
+      <fieldset>
+        <header class="row"><h2 id="modal-title" class="grow"></h2><button type="button" class="quiet" id="close" aria-label="Close" data-icon="close"></button></header>
+        <div id="modal-body" class="stack"></div>
+        <p id="problem" role="alert"></p>
+        <footer id="modal-actions" class="row"></footer>
+      </fieldset>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

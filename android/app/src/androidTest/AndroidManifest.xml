@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <instrumentation
+        android:name="dev.hamstah.bookmarks.GemmaBenchmark"
+        android:targetPackage="dev.hamstah.bookmarks" />
+</manifest>

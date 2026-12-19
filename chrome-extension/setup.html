@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · Bookmarks</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="setup.js"></script>
+</head>
+<body class="popup setup">
+  <main>
+    <header>
+      <h1><img src="icon48.png" alt="">Settings</h1>
+      <button id="back" type="button">Back</button>
+    </header>
+    <p id="pairing" role="status">Checking pairing…</p>
+    <form>
+      <label for="address">Phone hostname</label>
+      <div class="actions">
+        <input id="address" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="hint">
+        <button id="verify" type="button" disabled>Verify phone</button>
+      </div>
+      <p id="hint">Check Not secure → Certificate details. Only proceed if the SHA-256 matches Web access on your phone.</p>
+      <label for="code">8-digit pairing code</label>
+      <div class="actions">
+        <input id="code" type="text" inputmode="numeric" pattern="[0-9]{8}" autocomplete="off" required aria-describedby="code-hint">
+        <button id="pair" class="primary" disabled>Pair</button>
+      </div>
+      <p id="code-hint">Web access → Generate code. Pairing replaces the previous browser.</p>
+      <p id="status" role="status"></p>
+    </form>
+  </main>
+</body>
+</html>
